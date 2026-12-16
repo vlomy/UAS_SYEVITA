@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic quizz by syevita</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-image: url(BG.jpg);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 25px;
+        }
+
+        /* Bintang */
+        body::before {
+            content: "✦     ·       ✧       ·       ✦";
+            position: fixed;
+            top: 8%;
+            left: 5%;
+            width: 90%;
+            font-size: 25px;
+            color: #edece9;
+            letter-spacing: 35px;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(13, 29, 64, 0.539);
+            border: 2px solid rgb(255, 255, 255);
+            border-radius: 22px;
+            padding: 40px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .star {
+            text-align: center;
+            color: #f9f8f5;
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ecebe9;
+            font-size: 32px;
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #b8c8e8;
+            margin: 12px 0 25px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .description {
+            text-align: center;
+            color: #dce5f7;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, #2799ea, #513ff1);
+            color: #f1f2f3;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            color: #f8f9fa;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .progress-bg {
+            height: 7px;
+            background: #24365d;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: #f8f8f6;
+            transition: 0.4s;
+        }
+
+        .question {
+            font-size: 21px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .answers {
+            display: grid;
+            gap: 13px;
+        }
+
+        .answer-btn {
+            width: 100%;
+            text-align: left;
+            padding: 15px;
+            border: 1px solid #40547e;
+            border-radius: 10px;
+            background: #14284e;
+            color: white;
+            font-size: 15px;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: #f0f0ee;
+            background: #203963;
+        }
+
+        .answer-btn:disabled {
+            cursor: default;
+        }
+
+        .correct {
+            background: #145b46 !important;
+            border-color: #48d6a0 !important;
+        }
+
+        .wrong {
+            background: #713344 !important;
+            border-color: #ff8299 !important;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+            background: #20365c;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: linear-gradient(90deg, #2799ea, #513ff1);
+            color: #ececee;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .result-icon {
+            font-size: 55px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 55px;
+            color: #e6c779;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .result-detail {
+            text-align: center;
+            line-height: 2;
+            color: #dce5f7;
+            margin-bottom: 25px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #8296bb;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .question {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HALAMAN AWAL -->
+    <div id="start-screen">
+        <div class="star">✦ ✧ ✦</div>
+
+        <h1>COSMIC QUIZ</h1>
+
+        <p class="subtitle">
+            MYSTERY OF THE UNIVERSE
+        </p>
+
+        <p class="description">
+            Selamat datang, penjelajah alam semesta!<br>
+            Uji pengetahuanmu tentang planet, bintang,
+            galaksi, dan berbagai misteri luar angkasa.
+            <br><br>
+            Apakah kamu siap menjelajahi luasnya alam semesta?
+        </p>
+
+        <button class="main-btn" onclick="startQuiz()">
+            MULAI PETUALANGAN ✦
+        </button>
+    </div>
+
+
+    <!-- HALAMAN KUIS -->
+    <div id="quiz-screen" class="hidden">
+
+        <div class="quiz-info">
+            <span id="question-number">Pertanyaan 1/10</span>
+            <span id="score-display">Skor: 0</span>
+        </div>
+
+        <div class="progress-bg">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <h2 class="question" id="question">
+            Pertanyaan muncul di sini
+        </h2>
+
+        <div class="answers" id="answers"></div>
+
+        <div id="feedback" class="feedback hidden"></div>
+
+        <button id="next-btn" class="next-btn hidden"
+            onclick="nextQuestion()">
+            PERTANYAAN BERIKUTNYA →
+        </button>
+
+    </div>
+
+
+    <!-- HALAMAN HASIL -->
+    <div id="result-screen" class="hidden">
+
+        <div class="result-icon">🌌</div>
+
+        <h1>QUIZ COMPLETED!</h1>
+
+        <p class="subtitle">
+            Perjalananmu menjelajahi alam semesta telah selesai.
+        </p>
+
+        <div class="score" id="final-score">0</div>
+
+        <div class="result-detail">
+            <p>Jawaban Benar: <span id="correct-count">0</span></p>
+            <p>Jawaban Salah: <span id="wrong-count">0</span></p>
+            <p>Total Pertanyaan: 10</p>
+            <p id="message"></p>
+        </div>
+
+        <button class="main-btn" onclick="restartQuiz()">
+            ULANGI KUIS ↻
+        </button>
+
+    </div>
+
+    <div class="footer">
+        © 2026 COSMIC QUIZ | SYEVITA AISYAH
+    </div>
+
+</div>
+
+
+<script>
+
+    // 1. DATA PERTANYAAN
+    const questions = [
+
+        {
+            question: "Planet apakah yang dikenal sebagai Planet Merah?",
+            answers: ["Venus", "Mars", "Jupiter", "Saturnus"],
+            correct: 1
+        },
+
+        {
+            question: "Apa nama galaksi tempat Tata Surya berada?",
+            answers: ["Andromeda", "Sombrero", "Bima Sakti", "Whirlpool"],
+            correct: 2
+        },
+
+        {
+            question: "Planet terbesar dalam Tata Surya adalah?",
+            answers: ["Bumi", "Neptunus", "Saturnus", "Jupiter"],
+            correct: 3
+        },
+
+        {
+            question: "Apa pusat dari Tata Surya kita?",
+            answers: ["Bulan", "Matahari", "Bumi", "Mars"],
+            correct: 1
+        },
+
+        {
+            question: "Benda langit yang mengorbit sebuah planet disebut?",
+            answers: ["Asteroid", "Komet", "Satelit", "Meteor"],
+            correct: 2
+        },
+
+        {
+            question: "Planet yang memiliki cincin paling terkenal adalah?",
+            answers: ["Merkurius", "Venus", "Saturnus", "Mars"],
+            correct: 2
+        },
+
+        {
+            question: "Apa nama satelit alami Bumi?",
+            answers: ["Phobos", "Bulan", "Titan", "Europa"],
+            correct: 1
+        },
+
+        {
+            question: "Planet terdekat dengan Matahari adalah?",
+            answers: ["Venus", "Bumi", "Mars", "Merkurius"],
+            correct: 3
+        },
+
+        {
+            question: "Apa nama fenomena ketika Bulan menutupi Matahari?",
+            answers: ["Gerhana Bulan", "Gerhana Matahari", "Hujan Meteor", "Aurora"],
+            correct: 1
+        },
+
+        {
+            question: "Apa nama bintang terdekat dengan Bumi?",
+            answers: ["Sirius", "Proxima Centauri", "Matahari", "Polaris"],
+            correct: 2
+        }
+
+    ];
+
+
+    // 2. VARIABEL
+    let currentQuestion = 0;
+    let score = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+    let answered = false;
+
+
+    // 3. FUNGSI MEMULAI KUIS
+    function startQuiz() {
+
+        document.getElementById("start-screen").classList.add("hidden");
+
+        document.getElementById("quiz-screen").classList.remove("hidden");
+
+        showQuestion();
+    }
+
+
+    // 4. FUNGSI MENAMPILKAN PERTANYAAN
+    function showQuestion() {
+
+        answered = false;
+
+        const q = questions[currentQuestion];
+
+        document.getElementById("question").textContent = q.question;
+
+        document.getElementById("question-number").textContent =
+            `Pertanyaan ${currentQuestion + 1}/10`;
+
+        document.getElementById("score-display").textContent =
+            `Skor: ${score}`;
+
+        document.getElementById("progress").style.width =
+            ((currentQuestion + 1) / questions.length * 100) + "%";
+
+        const answerContainer = document.getElementById("answers");
+
+        answerContainer.innerHTML = "";
+
+        q.answers.forEach((answer, index) => {
+
+            const button = document.createElement("button");
+
+            button.className = "answer-btn";
+
+            button.textContent =
+                String.fromCharCode(65 + index) + ". " + answer;
+
+            button.onclick = () => checkAnswer(index);
+
+            answerContainer.appendChild(button);
+
+        });
+
+        document.getElementById("feedback").classList.add("hidden");
+
+        document.getElementById("next-btn").classList.add("hidden");
+    }
+
+
+    // 5. FUNGSI MEMERIKSA JAWABAN
+    function checkAnswer(selectedIndex) {
+
+        if (answered) return;
+
+        answered = true;
+
+        const q = questions[currentQuestion];
+
+        const buttons = document.querySelectorAll(".answer-btn");
+
+        const feedback = document.getElementById("feedback");
+
+        if (selectedIndex === q.correct) {
+
+            score += 10;
+            correctAnswers++;
+
+            buttons[selectedIndex].classList.add("correct");
+
+            feedback.innerHTML =
+                "✓ <b>Jawaban Benar!</b><br>Hebat! Kamu berhasil menjawab dengan tepat.";
+
+        } else {
+
+            wrongAnswers++;
+
+            buttons[selectedIndex].classList.add("wrong");
+
+            buttons[q.correct].classList.add("correct");
+
+            feedback.innerHTML =
+                "✗ <b>Jawaban Salah!</b><br>Jawaban yang benar adalah: " +
+                q.answers[q.correct];
+
+        }
+
+        buttons.forEach(button => {
+            button.disabled = true;
+        });
+
+        document.getElementById("score-display").textContent =
+            `Skor: ${score}`;
+
+        feedback.classList.remove("hidden");
+
+        document.getElementById("next-btn").classList.remove("hidden");
+
+        if (currentQuestion === questions.length - 1) {
+
+            document.getElementById("next-btn").textContent =
+                "LIHAT HASIL AKHIR ✦";
+
+        }
+
+    }
+
+
+    // 6. FUNGSI PERTANYAAN BERIKUTNYA
+    function nextQuestion() {
+
+        currentQuestion++;
+
+        if (currentQuestion < questions.length) {
+
+            showQuestion();
+
+        } else {
+
+            showResult();
+
+        }
+
+    }
+
+
+    // 7. FUNGSI MENAMPILKAN HASIL
+    function showResult() {
+
+        document.getElementById("quiz-screen").classList.add("hidden");
+
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        let finalScore = (correctAnswers / questions.length) * 100;
+
+        document.getElementById("final-score").textContent =
+            finalScore + "/100";
+
+        document.getElementById("correct-count").textContent =
+            correctAnswers;
+
+        document.getElementById("wrong-count").textContent =
+            wrongAnswers;
+
+        let message = "";
+
+        if (finalScore >= 80) {
+
+            message = "Luar biasa! Kamu adalah penjelajah alam semesta sejati! 🌟";
+
+        } else if (finalScore >= 60) {
+
+            message = "Bagus! Pengetahuanmu tentang alam semesta cukup baik!";
+
+        } else {
+
+            message = "Jangan menyerah! Terus belajar dan jelajahi alam semesta!";
+
+        }
+
+        document.getElementById("message").textContent = message;
+
+    }
+
+
+    // 8. FUNGSI MENGULANGI KUIS
+    function restartQuiz() {
+
+        currentQuestion = 0;
+        score = 0;
+        correctAnswers = 0;
+        wrongAnswers = 0;
+
+        document.getElementById("result-screen").classList.add("hidden");
+
+        document.getElementById("start-screen").classList.remove("hidden");
+
+    }
+
+</script>
+
+</body>
+</html>
